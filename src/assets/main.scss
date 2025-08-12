@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom styles for QR Code Generator */
+@layer components {
+  .qr-preview-container {
+    @apply bg-white dark:bg-gray-800 p-8 rounded-lg shadow-inner border-2 border-dashed border-gray-300 dark:border-gray-600;
+  }
+  
+  .form-container {
+    @apply space-y-4;
+  }
+  
+  .input-group {
+    @apply space-y-2;
+  }
+  
+  .input-label {
+    @apply block text-sm font-medium text-gray-700 dark:text-gray-300;
+  }
+}
+/* PrimeVue dark mode overrides */
+.dark {
+  .p-card {
+    @apply bg-gray-800 border-gray-700;
+  }
+  
+  .p-inputtext {
+    @apply  border-gray-600 text-white;
+  }
+  
+  .p-tabview-nav {
+    @apply border-gray-700;
+  }
+  
+  .p-tabview-nav-link {
+    @apply text-gray-300;
+  }
+  
+  .p-tabview-nav-link.p-highlight {
+    @apply text-blue-400;
+  }
+  
+  .p-fileupload {
+    @apply  border-gray-600;
+  }
+  
+  .p-button {
+    @apply bg-blue-600 border-blue-600;
+  }
+  
+  .p-button:hover {
+    @apply bg-blue-700 border-blue-700;
+  }
+  
+  .p-button.p-button-secondary {
+    @apply bg-gray-600 border-gray-600;
+  }
+  
+  .p-button.p-button-secondary:hover {
+    @apply  border-gray-700;
+  }
+}
