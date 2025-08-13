@@ -1,9 +1,9 @@
 <template>
 <!-- Main Content -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <!-- Left Side - Forms -->
-        <div class="space-y-6">
+        <div class="space-y-8 col-span-2">
             <div class="text-xl font-semibold">Generate QR Code</div>
             <Tabs value="0">
                 <TabList>
@@ -258,11 +258,11 @@
                     <Button label="Generate QR Code" icon="pi pi-qrcode" :disabled="!imageData.trim()" @click="generateImageQRCode" class="w-full sm:w-auto" />
                   </TabPanel>
                 </TabPanels>
-              </Tabs>
+            </Tabs>
         </div>
 
         <!-- Right Side - QR Code Preview -->
-        <div class="space-y-6">
+        <div class="space-y-4 col-span-1">
           <div class="text-xl font-semibold">QR Code Preview</div>
           <div class="flex flex-col items-center space-y-6">
             <!-- QR Code Display -->
