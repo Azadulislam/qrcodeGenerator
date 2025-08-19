@@ -31,7 +31,7 @@
             >About</a
           >
         </nav>
-        <Button label="Get Started" severity="primary" class="hidden md:block" />
+        <router-link severity="primary" class="hidden md:block" :to="{ name: 'login' }">Login</router-link>
         <div class="flex items-center space-x-4">
           <ToggleButton
             v-model="isDarkMode"
