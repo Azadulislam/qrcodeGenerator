@@ -4,12 +4,13 @@ import router from './router'
 import PrimeVue from 'primevue/config'
 import 'primeicons/primeicons.css'
 import Aura from '@primeuix/themes/aura'
+import axios from './axios'
 
 import './assets/main.scss'
 
 const app = createApp(App)
 
-app.use(router)
+app.use(router, axios)
 
 app.use(PrimeVue, {
   ripple: true,

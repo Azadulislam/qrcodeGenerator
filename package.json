@@ -16,7 +16,9 @@
   },
   "dependencies": {
     "@primeuix/themes": "^1.2.3",
+    "axios": "^1.13.4",
     "bwip-js": "^4.7.0",
+    "html2canvas": "^1.4.1",
     "primeicons": "^7.0.0",
     "primevue": "^4.3.7",
     "qr-code-styling": "^1.9.2",
