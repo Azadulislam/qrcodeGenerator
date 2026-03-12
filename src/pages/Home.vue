@@ -5,6 +5,36 @@
       <!-- Left Side - Forms -->
       <div class="space-y-8 col-span-2">
         <div class="text-xl font-semibold">Generate QR Code</div>
+        <!-- QR Code Customization -->
+        <div class="space-y-4">
+          <div class="text-lg font-semibold">QR Code Customization</div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Logo URL (Optional)</label>
+            <InputText v-model="logoUrl" placeholder="https://example.com/logo.png" class="w-full" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">Upload Logo (Optional)</label>
+            <FileUpload
+              :auto="false"
+              accept="image/*"
+              :maxFileSize="1000000"
+              chooseLabel="Choose Image"
+              uploadLabel="Upload"
+              cancelLabel="Cancel"
+              @select="onLogoSelect"
+              class="w-full"
+            />
+            <div v-if="logoFile" class="p-3 bg-green-50 dark:bg-green-900 rounded-lg mt-2">
+              <p class="text-sm text-green-800 dark:text-green-200">
+                File selected: {{ logoFile.name }}
+              </p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-2">QR Code Label (Optional)</label>
+            <InputText v-model="qrCodeLabel" placeholder="Scan for details" class="w-full" />
+          </div>
+        </div>
         <Tabs value="0">
           <TabList>
             <Tab value="0">URL</Tab>
@@ -321,7 +351,7 @@
               v-if="qrGenerated"
               class="text-center mt-4 text-gray-900 dark:text-gray-300 text-3xl font-bold"
             >
-              Scan for details
+              {{ qrCodeLabel }}
             </p>
             <div
               :class="qrGenerated ? 'hidden' : ''"
@@ -382,6 +412,11 @@ const vCardData = ref({
   address: '123 Main St, City, State',
 })
 
+// QR code customization options
+const logoUrl = ref('')
+const logoFile = ref(null) // Declare logoFile ref
+const qrCodeLabel = ref('Scan for details')
+
 // QR code data
 const qrCodeContainer = ref(null)
 const qrCodePreviewContainer = ref(null)
@@ -403,7 +438,7 @@ onMounted(() => {
     width: 300,
     height: 300,
     data: '',
-    image: '', // Optional logo
+    image: logoUrl.value, // Optional logo
     dotsOptions: {
       color: '#000',
       type: 'rounded',
@@ -438,95 +473,6 @@ const generateVCard = () => {
   return vcard
 }
 
-// Generate QR code functions for each type
-const generateUrlQRCode = () => {
-  if (urlData.value.trim()) {
-    qrCode.value.update({ data: urlData.value.trim() })
-    qrGenerated.value = true
-  }
-}
-
-const generatePdfQRCode = () => {
-  if (pdfData.value.fileUrl) {
-    qrCode.value.update({ data: pdfData.value.fileUrl })
-    qrGenerated.value = true
-  }
-}
-
-const generateVCardQRCode = () => {
-  if (hasVCardData.value) {
-    qrCode.value.update({ data: generateVCard() })
-    qrGenerated.value = true
-  }
-}
-
-const generateEmailQRCode = () => {
-  if (emailData.value.email.trim()) {
-    const data = `mailto:${emailData.value.email}?subject=${encodeURIComponent(emailData.value.subject)}&body=${encodeURIComponent(emailData.value.body)}`
-    qrCode.value.update({ data })
-    qrGenerated.value = true
-  }
-}
-
-// Generate Text QR code
-const generateTextQRCode = () => {
-  if (textData.value.trim()) qrCode.value.update({ data: textData.value.trim() })
-  qrGenerated.value = true
-}
-
-const generateSmsQRCode = () => {
-  if (smsData.value.phone.trim()) {
-    const data = `sms:${smsData.value.phone}?body=${encodeURIComponent(smsData.value.message)}`
-    qrCode.value.update({ data })
-    qrGenerated.value = true
-  }
-}
-
-const generateWifiQRCode = () => {
-  if (wifiData.value.ssid.trim()) {
-    const data = `WIFI:T:${wifiData.value.encryption};S:${wifiData.value.ssid};P:${wifiData.value.password};;`
-    qrCode.value.update({ data })
-    qrGenerated.value = true
-  }
-}
-
-const generateBitcoinQRCode = () => {
-  if (bitcoinData.value.address.trim()) {
-    const data = `bitcoin:${bitcoinData.value.address}${bitcoinData.value.amount ? `?amount=${bitcoinData.value.amount}` : ''}`
-    qrCode.value.update({ data })
-    qrGenerated.value = true
-  }
-}
-
-const generateTwitterQRCode = () => {
-  if (twitterData.value.trim()) {
-    const data = `https://twitter.com/intent/tweet?text=${encodeURIComponent(twitterData.value)}`
-    qrCode.value.update({ data })
-    qrGenerated.value = true
-  }
-}
-
-const generateFacebookQRCode = () => {
-  if (facebookData.value.trim()) {
-    const data = `https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(facebookData.value)}`
-    qrCode.value.update({ data })
-    qrGenerated.value = true
-  }
-}
-const generateMp3QRCode = () => {
-  if (mp3Data.value.trim()) qrCode.value.update({ data: mp3Data.value.trim() })
-  qrGenerated.value = true
-}
-
-const generateAppStoreQRCode = () => {
-  if (appStoreData.value.trim()) qrCode.value.update({ data: appStoreData.value.trim() })
-  qrGenerated.value = true
-}
-
-const generateImageQRCode = () => {
-  if (imageData.value.trim()) qrCode.value.update({ data: imageData.value.trim() })
-  qrGenerated.value = true
-}
 // Handle PDF file selection
 const onPdfSelect = (event) => {
   const file = event.files[0]
@@ -536,7 +482,113 @@ const onPdfSelect = (event) => {
   }
 }
 
-// Download functions
+// Handle logo file selection
+const onLogoSelect = (event) => {
+  const file = event.files[0]
+  if (file) {
+    logoFile.value = file
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      logoUrl.value = e.target.result // Set logoUrl to data URL
+    }
+    reader.readAsDataURL(file)
+  } else {
+    logoFile.value = null
+    logoUrl.value = '' // Clear logoUrl if no file selected
+  }
+} 
+
+// Generate QR code functions for each type
+
+const generateUrlQRCode = () => {
+  if (urlData.value.trim()) {
+    qrCode.value.update({ data: urlData.value.trim(), image: logoUrl.value })
+    qrGenerated.value = true
+  }
+}
+
+const generatePdfQRCode = () => {
+  if (pdfData.value.fileUrl) {
+    qrCode.value.update({ data: pdfData.value.fileUrl, image: logoUrl.value })
+    qrGenerated.value = true
+  }
+}
+
+const generateVCardQRCode = () => {
+  if (hasVCardData.value) {
+    qrCode.value.update({ data: generateVCard(), image: logoUrl.value })
+    qrGenerated.value = true
+  }
+}
+
+const generateEmailQRCode = () => {
+  if (emailData.value.email.trim()) {
+    const data = `mailto:${emailData.value.email}?subject=${encodeURIComponent(emailData.value.subject)}&body=${encodeURIComponent(emailData.value.body)}`
+    qrCode.value.update({ data, image: logoUrl.value })
+    qrGenerated.value = true
+  }
+}
+
+// Generate Text QR code
+const generateTextQRCode = () => {
+  if (textData.value.trim()) qrCode.value.update({ data: textData.value.trim(), image: logoUrl.value })
+  qrGenerated.value = true
+}
+
+const generateSmsQRCode = () => {
+  if (smsData.value.phone.trim()) {
+    const data = `sms:${smsData.value.phone}?body=${encodeURIComponent(smsData.value.message)}`
+    qrCode.value.update({ data, image: logoUrl.value })
+    qrGenerated.value = true
+  }
+}
+
+const generateWifiQRCode = () => {
+  if (wifiData.value.ssid.trim()) {
+    const data = `WIFI:T:${wifiData.value.encryption};S:${wifiData.value.ssid};P:${wifiData.value.password};;`
+    qrCode.value.update({ data, image: logoUrl.value })
+    qrGenerated.value = true
+  }
+}
+
+const generateBitcoinQRCode = () => {
+  if (bitcoinData.value.address.trim()) {
+    const data = `bitcoin:${bitcoinData.value.address}${bitcoinData.value.amount ? `?amount=${bitcoinData.value.amount}` : ''}`
+    qrCode.value.update({ data, image: logoUrl.value })
+    qrGenerated.value = true
+  }
+}
+
+const generateTwitterQRCode = () => {
+  if (twitterData.value.trim()) {
+    const data = `https://twitter.com/intent/tweet?text=${encodeURIComponent(twitterData.value)}`
+    qrCode.value.update({ data, image: logoUrl.value })
+    qrGenerated.value = true
+  }
+}
+
+const generateFacebookQRCode = () => {
+  if (facebookData.value.trim()) {
+    const data = `https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(facebookData.value)}`
+    qrCode.value.update({ data, image: logoUrl.value })
+    qrGenerated.value = true
+  }
+}
+const generateMp3QRCode = () => {
+  if (mp3Data.value.trim()) qrCode.value.update({ data: mp3Data.value.trim(), image: logoUrl.value })
+  qrGenerated.value = true
+}
+
+const generateAppStoreQRCode = () => {
+  if (appStoreData.value.trim()) qrCode.value.update({ data: appStoreData.value.trim(), image: logoUrl.value })
+  qrGenerated.value = true
+}
+
+const generateImageQRCode = () => {
+  if (imageData.value.trim()) qrCode.value.update({ data: imageData.value.trim(), image: logoUrl.value })
+  qrGenerated.value = true
+}
+
 const downloadPNG = async () => {
   if (!qrGenerated.value || !qrCodePreviewContainer.value) return
 
@@ -551,4 +603,10 @@ const downloadSVG = async () => {
   if (!qrGenerated.value) return
   qrCode.value.download({ name: 'my-qrcode', extension: 'svg' })
 }
+
+watch(logoUrl, (newLogoUrl) => {
+  if (qrCode.value) {
+    qrCode.value.update({ image: newLogoUrl })
+  }
+})
 </script>
